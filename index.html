@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <title>ConnectCall - Internet Calls</title>
+  <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkNvbm5lY3RDYWxsIiwKICAic2hvcnRfbmFtZSI6ICJDb25uZWN0Q2FsbCIsCiAgImRlc2NyaXB0aW9uIjogIlZvaWNlICYgdmlkZW8gY2FsbHMgb3ZlciBpbnRlcm5ldC4gTm8gU0lNIG5lZWRlZC4iLAogICJzdGFydF91cmwiOiAiLyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiIzBmMTcyYSIsCiAgInRoZW1lX2NvbG9yIjogIiMwZjE3MmEiLAogICJpY29ucyI6IFt7CiAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbDt1dGY4LPHN5bWJvbCBpZD0iaWNvbiI+PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSI5NiIgZmlsbD0iIzI1OTVlOCIvPjxwYXRoIGQ9Ik0yNTYgMzg0QzMyNi43MDcgMzg0IDM4NCAzMjYuNzA3IDM4NCAyNTZDMzg0IDE4NS4yOTMgMzI2LjcwNyAxMjggMjU2IDEyOEMxODUuMjkzIDEyOCAxMjggMTg1LjI5MyAxMjggMjU2QzEyOCAzMjYuNzA3IDE4NS4yOTMgMzg0IDI1NiAzODRaIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjMyIi8+PHBhdGggZD0iTTIwOCAyMTZMMzA0IDI1Nk0yMDggMjk2TDMwNCAyNTYiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMzIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPgoiLAogICAgInNpemVzIjogIjUxMng1MTIiLAogICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICB9XQp9">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a; color: #fff; min-height: 100vh; overflow-x: hidden;
+    }
+    .container { max-width: 480px; margin: 0 auto; padding: 20px; }
+    .hidden { display: none !important; }
+    h1 { font-size: 32px; font-weight: 700; text-align: center; margin: 40px 0 8px; }
+    .subtitle { text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 40px; }
+    .card { background: #1e293b; border-radius: 16px; padding: 24px; margin-bottom: 16px; }
+    label { display: block; font-size: 14px; color: #cbd5e1; margin-bottom: 8px; }
+    input[type="text"] {
+      width: 100%; padding: 14px 16px; background: #0f172a; border: 2px solid #334155;
+      border-radius: 12px; color: #fff; font-size: 16px; outline: none;
+    }
+    input[type="text"]:focus { border-color: #2595e8; }
+    .toggle-group { display: flex; gap: 8px; margin-bottom: 24px; }
+    .toggle-btn {
+      flex: 1; padding: 12px; background: #0f172a; border: 2px solid #334155;
+      border-radius: 12px; color: #94a3b8; font-weight: 600; cursor: pointer;
+    }
+    .toggle-btn.active { background: #2595e8; border-color: #2595e8; color: #fff; }
+    .btn {
+      width: 100%; padding: 16px; background: #2595e8; border: none; border-radius: 12px;
+      color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 12px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary { background: #334155; }
+    .status { text-align: center; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+    .status.error { background: #7f1d1d; color: #fca5a5; }
+    .status.success { background: #14532d; color: #86efac; }
+    .status.info { background: #1e3a8a; color: #93c5fd; }
+    .video-grid { display: grid; gap: 12px; margin-bottom: 16px; }
+    .video-box { 
+      background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; position: relative;
+    }
+    .video-box video { width: 100%; height: 100%; object-fit: cover; }
+    .video-label { 
+      position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.7);
+      padding: 4px 8px; border-radius: 6px; font-size: 12px;
+    }
+    .room-code { 
+      background: #0f172a; padding: 16px; border-radius: 12px; text-align: center;
+      margin-bottom: 16px; border: 2px dashed #334155;
+    }
+    .room-code-num { font-size: 32px; font-weight: 700; letter-spacing: 4px; color: #2595e8; }
+    .controls { 
+      position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b;
+      padding: 20px; display: flex; gap: 12px; justify-content: center;
+    }
+    .control-btn {
+      width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .control-btn.mute { background: #334155; }
+    .control-btn.mute.active { background: #dc2626; }
+    .control-btn.end { background: #dc2626; }
+    .chat-box { 
+      background: #0f172a; border-radius: 12px; padding: 12px; max-height: 200px;
+      overflow-y: auto; margin-bottom: 12px;
+    }
+    .chat-msg { margin-bottom: 8px; font-size: 14px; }
+    .chat-msg .name { color: #2595e8; font-weight: 600; }
+    .chat-input-group { display: flex; gap: 8px; }
+    .chat-input-group input { flex: 1; }
+    .chat-input-group button { 
+      padding: 14px 20px; background: #2595e8; border: none; border-radius: 12px;
+      color: #fff; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="homeScreen" class="container">
+    <h1>ConnectCall</h1>
+    <p class="subtitle">Free video & voice calls over internet. No SIM needed.</p>
+    
+    <div id="statusBox" class="status hidden"></div>
+    
+    <div class="card">
+      <label>Your Name</label>
+      <input type="text" id="nameInput" placeholder="Enter your name" autocomplete="off">
+    </div>
+    
+    <div class="card">
+      <label>Call Mode</label>
+      <div class="toggle-group">
+        <button class="toggle-btn active" data-mode="video">Video</button>
+        <button class="toggle-btn" data-mode="audio">Audio</button>
+      </div>
+      <button class="btn" id="createBtn">Create New Room</button>
+      <button class="btn btn-secondary" id="showJoinBtn">Join Room</button>
+    </div>
+    
+    <div id="joinCard" class="card hidden">
+      <label>Room Code</label>
+      <input type="text" id="roomInput" placeholder="Enter 6-digit code" maxlength="6" inputmode="numeric">
+      <button class="btn" id="joinBtn">Join Room</button>
+    </div>
+    
+    <p style="text-align:center; color:#64748b; font-size:12px; margin-top:40px;">
+      HTTPS required for camera/mic. If blocked, allow permissions in browser settings.
+    </p>
+  </div>
+
+  <div id="callScreen" class="container hidden">
+    <div class="room-code">
+      <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Room Code</div>
+      <div class="room-code-num" id="displayRoomCode">000000</div>
+      <button class="btn btn-secondary" style="margin-top:12px; padding:10px;" id="copyBtn">Copy Code</button>
+    </div>
+    
+    <div id="callStatus" class="status info">Connecting...</div>
+    
+    <div class="video-grid" id="videoGrid">
+      <div class="video-box">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <div class="video-label" id="remoteLabel">Waiting...</div>
+      </div>
+      <div class="video-box">
+        <video id="localVideo" autoplay playsinline muted></video>
+        <div class="video-label">You</div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="chat-box" id="chatBox"></div>
+      <div class="chat-input-group">
+        <input type="text" id="chatInput" placeholder="Type a message...">
+        <button id="sendBtn">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls" class="controls hidden">
+    <button class="control-btn mute" id="muteBtn">🎤</button>
+    <button class="control-btn mute" id="videoBtn">📹</button>
+    <button class="control-btn end" id="endBtn">📞</button>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <script>
+    let peer, call, conn, localStream, roomCode, userName, callMode = 'video';
+    let isMuted = false, isVideoOff = false;
+    
+    const $ = id => document.getElementById(id);
+    const show = (id) => $(id).classList.remove('hidden');
+    const hide = (id) => $(id).classList.add('hidden');
+    const showStatus = (msg, type='info') => {
+      const box = $('statusBox');
+      box.textContent = msg;
+      box.className = `status ${type}`;
+      show('statusBox');
+    };
+    
+    // Toggle mode
+    document.querySelectorAll('.toggle-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        callMode = btn.dataset.mode;
+      };
+    });
+    
+    $('showJoinBtn').onclick = () => {
+      $('joinCard').classList.toggle('hidden');
+    };
+    
+    async function getMedia() {
+      try {
+        const constraints = callMode === 'video' 
+          ? { video: true, audio: true } 
+          : { video: false, audio: true };
+        localStream = await navigator.mediaDevices.getUserMedia(constraints);
+        $('localVideo').srcObject = localStream;
+        return true;
+      } catch (err) {
+        console.error(err);
+        if (err.name === 'NotAllowedError') {
+          showStatus('Camera/Mic blocked. Go to browser settings > Site settings > Allow Camera & Microphone, then reload.', 'error');
+        } else if (err.name === 'NotFoundError') {
+          showStatus('No camera/mic found. You can still use text chat.', 'error');
+        } else {
+          showStatus('Cannot access camera/mic: ' + err.message, 'error');
+        }
+        return false;
+      }
+    }
+    
+    $('createBtn').onclick = async () => {
+      userName = $('nameInput').value.trim();
+      if (!userName) return showStatus('Please enter your name', 'error');
+      hide('statusBox');
+      
+      if (callMode !== 'text') {
+        const hasMedia = await getMedia();
+        if (!hasMedia && callMode === 'video') return;
+      }
+      
+      roomCode = Math.floor(100000 + Math.random() * 900000).toString();
+      showCallScreen(roomCode);
+      
+      peer = new Peer(roomCode, {
+        config: {'iceServers': [{urls: 'stun:stun.l.google.com:19302'}]}
+      });
+      
+      peer.on('open', () => {
+        $('callStatus').textContent = 'Waiting for someone to join...';
+        $('callStatus').className = 'status info';
+      });
+      
+      peer.on('call', async (incomingCall) => {
+        call = incomingCall;
+        call.answer(localStream);
+        call.on('stream', stream => {
+          $('remoteVideo').srcObject = stream;
+          $('callStatus').textContent = 'Connected';
+          $('callStatus').className = 'status success';
+        });
+      });
+      
+      peer.on('connection', (connection) => {
+        conn = connection;
+        setupConnection();
+      });
+      
+      peer.on('error', err => {
+        showStatus('Connection error: ' + err.type, 'error');
+      });
+    };
+    
+    $('joinBtn').onclick = async () => {
+      userName = $('nameInput').value.trim();
+      roomCode = $('roomInput').value.trim();
+      if (!userName) return showStatus('Please enter your name', 'error');
+      if (roomCode.length !== 6) return showStatus('Enter 6-digit code', 'error');
+      hide('statusBox');
+      
+      if (callMode !== 'text') {
+        const hasMedia = await getMedia();
+        if (!hasMedia && callMode === 'video') return;
+      }
+      
+      showCallScreen(roomCode);
+      $('callStatus').textContent = 'Connecting...';
+      
+      peer = new Peer({
+        config: {'iceServers': [{urls: 'stun:stun.l.google.com:19302'}]}
+      });
+      
+      peer.on('open', () => {
+        conn = peer.connect(roomCode);
+        setupConnection();
+        
+        if (localStream) {
+          call = peer.call(roomCode, localStream);
+          call.on('stream', stream => {
+            $('remoteVideo').srcObject = stream;
+            $('callStatus').textContent = 'Connected';
+            $('callStatus').className = 'status success';
+          });
+        }
+      });
+      
+      peer.on('error', err => {
+        if (err.type === 'peer-unavailable') {
+          $('callStatus').textContent = 'Room not found or peer offline';
+          $('callStatus').className = 'status error';
+        } else {
+          showStatus('Connection error: ' + err.type, 'error');
+        }
+      });
+    };
+    
+    function setupConnection() {
+      conn.on('open', () => {
+        conn.send({type: 'join', name: userName});
+      });
+      conn.on('data', data => {
+        if (data.type === 'join') {
+          $('remoteLabel').textContent = data.name;
+          addChatMsg('System', `${data.name} joined`);
+        } else if (data.type === 'chat') {
+          addChatMsg(data.name, data.msg);
+        }
+      });
+      conn.on('close', () => {
+        $('callStatus').textContent = 'Peer disconnected';
+        $('callStatus').className = 'status error';
+      });
+    }
+    
+    function showCallScreen(code) {
+      hide('homeScreen');
+      show('callScreen');
+      show('controls');
+      $('displayRoomCode').textContent = code;
+    }
+    
+    $('copyBtn').onclick = () => {
+      navigator.clipboard.writeText(roomCode);
+      $('copyBtn').textContent = 'Copied!';
+      setTimeout(() => $('copyBtn').textContent = 'Copy Code', 2000);
+    };
+    
+    $('muteBtn').onclick = () => {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+      $('muteBtn').classList.toggle('active', isMuted);
+      $('muteBtn').textContent = isMuted ? '🔇' : '🎤';
+    };
+    
+    $('videoBtn').onclick = () => {
+      if (!localStream) return;
+      isVideoOff = !isVideoOff;
+      localStream.getVideoTracks().forEach(t => t.enabled = !isVideoOff);
+      $('videoBtn').classList.toggle('active', isVideoOff);
+      $('videoBtn').textContent = isVideoOff ? '📷' : '📹';
+    };
+    
+    $('endBtn').onclick = () => {
+      if (call) call.close();
+      if (conn) conn.close();
+      if (peer) peer.destroy();
+      if (localStream) localStream.getTracks().forEach(t => t.stop());
+      location.reload();
+    };
+    
+    $('sendBtn').onclick = sendChat;
+    $('chatInput').onkeypress = e => { if (e.key === 'Enter') sendChat(); };
+    
+    function sendChat() {
+      const msg = $('chatInput').value.trim();
+      if (!msg || !conn) return;
+      conn.send({type: 'chat', name: userName, msg});
+      addChatMsg(userName, msg);
+      $('chatInput').value = '';
+    }
+    
+    function addChatMsg(name, msg) {
+      const div = document.createElement('div');
+      div.className = 'chat-msg';
+      div.innerHTML = `<span class="name">${name}:</span> ${msg}`;
+      $('chatBox').appendChild(div);
+      $('chatBox').scrollTop = $('chatBox').scrollHeight;
+    }
+    
+    // PWA install
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+  </script>
+</body>
+</html>
